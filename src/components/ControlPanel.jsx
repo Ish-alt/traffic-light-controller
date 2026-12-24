@@ -1,5 +1,6 @@
 import React from 'react';
 import { LANES, computeGreenTime } from '../traffic/controller';
+import CameraDetector from './CameraDetector';
 
 function Slider({ label, value, min, max, step = 1, unit = '', onChange, disabled = false }) {
   return (
@@ -48,24 +49,38 @@ export default function ControlPanel({ state, dispatch }) {
             className={sensorMode === 'auto' ? 'active' : ''}
             onClick={() => dispatch({ type: 'SET_SENSOR_MODE', mode: 'auto' })}
           >
-            Auto detectors
+            Simulation
+          </button>
+          <button
+            className={sensorMode === 'camera' ? 'active' : ''}
+            onClick={() => dispatch({ type: 'SET_SENSOR_MODE', mode: 'camera' })}
+          >
+            Camera
           </button>
           <button
             className={sensorMode === 'manual' ? 'active' : ''}
             onClick={() => dispatch({ type: 'SET_SENSOR_MODE', mode: 'manual' })}
           >
-            Manual input
+            Manual
           </button>
         </div>
       </div>
 
+      {sensorMode === 'camera' && (
+        <CameraDetector
+          onCounts={(counts) => dispatch({ type: 'SET_CAMERA_COUNTS', counts })}
+        />
+      )}
+
       {/* ---- Manual traffic input ---- */}
       <div className="card">
-        <h2>Detected queue (manual)</h2>
+        <h2>{sensorMode === 'camera' ? 'Detected vehicles by lane' : 'Queue input'}</h2>
         <p className="hint">
           {sensorMode === 'auto'
-            ? 'Auto mode is on — detectors drive these values.'
-            : 'Set the number of waiting vehicles per lane.'}
+            ? 'Simulation mode is on — arrivals are generated automatically.'
+            : sensorMode === 'camera'
+              ? 'Camera counts update live. Green times are recommendations based on the configured demand.'
+              : 'Set the number of waiting vehicles per lane.'}
         </p>
         {LANES.map((lane) => {
           const v = Math.round(lanes[lane.id].vehicles);
@@ -78,7 +93,7 @@ export default function ControlPanel({ state, dispatch }) {
               min={0}
               max={40}
               unit={` veh → ${green}s`}
-              disabled={sensorMode === 'auto'}
+              disabled={sensorMode !== 'manual'}
               onChange={(value) =>
                 dispatch({ type: 'SET_VEHICLES', laneId: lane.id, value })
               }
@@ -163,7 +178,7 @@ export default function ControlPanel({ state, dispatch }) {
             <tr>
               <th>Lane</th>
               <th>Queue</th>
-              <th>Green</th>
+              <th>Next green</th>
               <th>Served</th>
             </tr>
           </thead>
@@ -172,7 +187,7 @@ export default function ControlPanel({ state, dispatch }) {
               <tr key={lane.id}>
                 <td>{lane.label}</td>
                 <td>{Math.round(lanes[lane.id].vehicles)}</td>
-                <td>{lanes[lane.id].greenTime || '—'}s</td>
+                <td>{computeGreenTime(Math.ceil(lanes[lane.id].vehicles), config)}s</td>
                 <td>{Math.round(lanes[lane.id].served)}</td>
               </tr>
             ))}

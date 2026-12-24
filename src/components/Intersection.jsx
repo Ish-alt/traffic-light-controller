@@ -1,6 +1,6 @@
 // src/components/Intersection.jsx
 import React from 'react';
-import { LANES } from '../traffic/controller';
+import { computeGreenTime, LANES } from '../traffic/controller';
 import SignalHead from './SignalHead';
 
 const PHASE_LABEL = {
@@ -16,10 +16,11 @@ const AREA = {
   S: { gridArea: '3 / 2' },
 };
 
-function Approach({ lane, data, isCurrent, phase }) {
+function Approach({ lane, data, isCurrent, phase, config }) {
   const light =
     !isCurrent ? 'red' : phase === 'GREEN' ? 'green' : phase === 'YELLOW' ? 'yellow' : 'red';
-  const count = Math.round(data.vehicles);
+  const count = Math.ceil(data.vehicles);
+  const recommendedGreen = computeGreenTime(count, config);
 
   return (
     <div className={`approach ${isCurrent ? 'is-current' : ''}`} style={AREA[lane.id]}>
@@ -39,14 +40,14 @@ function Approach({ lane, data, isCurrent, phase }) {
       </div>
 
       <div className="approach-foot">
-        {data.greenTime > 0 ? `${data.greenTime}s green` : '—'}
+        {recommendedGreen}s recommended
       </div>
     </div>
   );
 }
 
 export default function Intersection({ state }) {
-  const { lanes, current, phase, remaining, phaseDuration } = state;
+  const { lanes, current, phase, remaining, phaseDuration, config } = state;
   const activeId = current >= 0 ? LANES[current].id : null;
   const frac = phaseDuration > 0 ? remaining / phaseDuration : 0;
 
@@ -62,6 +63,7 @@ export default function Intersection({ state }) {
           data={lanes[lane.id]}
           isCurrent={phase !== 'ALL_RED' && lane.id === activeId}
           phase={phase}
+          config={config}
         />
       ))}
 

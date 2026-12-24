@@ -30,7 +30,7 @@ export default function App() {
         <div>
           <h1>Adaptive Traffic Light Controller</h1>
           <p className="sub">
-            Vehicle-actuated signal · green time derived from detected demand
+            Camera-assisted traffic simulation · green-time recommendations from detected demand
           </p>
         </div>
         <div className={`status-pill ${state.running ? 'live' : 'idle'}`}>

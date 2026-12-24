@@ -370,7 +370,7 @@ body {
 
 .segmented {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   background: rgba(0,0,0,.045);
@@ -378,7 +378,7 @@ body {
   border-radius: 12px;
 }
 .segmented button {
-  padding: 8px;
+  padding: 8px 4px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -478,6 +478,89 @@ body {
 
 @media (max-width: 940px) {
   .panel { max-height: none; }
+}
+
+.camera-card { overflow: hidden; }
+.camera-start,
+.camera-stop { width: 100%; }
+.camera-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin: 12px 0 8px;
+  border: 1px solid rgba(0,0,0,.16);
+  border-radius: 12px;
+  background: #111;
+  touch-action: none;
+  cursor: crosshair;
+}
+.camera-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.camera-zone {
+  position: absolute;
+  border: 1px dashed rgba(255,255,255,.82);
+  background: rgba(255,255,255,.08);
+  pointer-events: none;
+}
+.camera-zone.selected {
+  border: 2px solid #fff;
+  background: rgba(255,255,255,.18);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.3);
+}
+.camera-zone span {
+  display: inline-block;
+  padding: 2px 5px;
+  color: #111;
+  background: rgba(255,255,255,.88);
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.vehicle-box {
+  position: absolute;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.65);
+  pointer-events: none;
+}
+.camera-lane-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.camera-lane {
+  padding: 7px 3px;
+  border: 1px solid rgba(0,0,0,.12);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(255,255,255,.55);
+  font-size: .7rem;
+  cursor: pointer;
+}
+.camera-lane.active {
+  color: #fff;
+  background: #171717;
+  border-color: #171717;
+}
+.camera-status,
+.camera-privacy,
+.camera-error {
+  margin: 9px 0 0;
+  font-size: .7rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.camera-privacy { opacity: .85; }
+.camera-error { color: #9c2525; }
+.camera-lane:focus-visible,
+.camera-frame:focus-visible {
+  outline: 3px solid rgba(0,0,0,.35);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

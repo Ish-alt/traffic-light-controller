@@ -43,7 +43,7 @@ function makeLanes(initial = 3) {
 export function createInitialState(config = DEFAULT_CONFIG) {
   return {
     running: false,
-    sensorMode: 'auto', // 'auto' = simulated detectors, 'manual' = operator input
+    sensorMode: 'auto', // auto = simulated traffic, camera = local vision, manual = operator input
     config,
     lanes: makeLanes(),
     current: -1,        // no lane owns a phase until the first green
@@ -91,7 +91,12 @@ function tick(state, dt) {
     }
 
     // Discharge while this lane holds the green
-    if (i === state.current && state.phase === 'GREEN' && vehicles > 0) {
+    if (
+      state.sensorMode !== 'camera' &&
+      i === state.current &&
+      state.phase === 'GREEN' &&
+      vehicles > 0
+    ) {
       const leave = Math.min(vehicles, cfg.saturationFlow * dt);
       vehicles -= leave;
       served += leave;
@@ -165,8 +170,17 @@ export function reducer(state, action) {
         sensorMode: state.sensorMode,
       };
 
-    case 'SET_SENSOR_MODE':
-      return { ...state, sensorMode: action.mode };
+    case 'SET_SENSOR_MODE': {
+      if (state.sensorMode === action.mode) return state;
+      if (action.mode !== 'camera') return { ...state, sensorMode: action.mode };
+      const lanes = Object.fromEntries(
+        LANES.map((lane) => [
+          lane.id,
+          { ...state.lanes[lane.id], vehicles: 0 },
+        ])
+      );
+      return { ...state, sensorMode: action.mode, lanes };
+    }
 
     case 'SET_VEHICLES': {
       const lane = state.lanes[action.laneId];
@@ -180,6 +194,21 @@ export function reducer(state, action) {
           },
         },
       };
+    }
+
+    case 'SET_CAMERA_COUNTS': {
+      if (state.sensorMode !== 'camera') return state;
+      const lanes = { ...state.lanes };
+      for (const lane of LANES) {
+        const count = action.counts[lane.id];
+        if (Number.isFinite(count)) {
+          lanes[lane.id] = {
+            ...lanes[lane.id],
+            vehicles: clamp(Math.round(count), 0, 40),
+          };
+        }
+      }
+      return { ...state, lanes };
     }
 
     case 'SET_CONFIG': {
